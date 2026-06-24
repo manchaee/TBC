@@ -1,69 +1,149 @@
-<nav x-data="{ scrolled: false, mobileMenuOpen: false }" 
-     @scroll.window="scrolled = (window.pageYOffset > 20)"
-     :class="{ 'bg-white/80 backdrop-blur-md shadow-sm border-b border-gray-100': scrolled, 'bg-transparent': !scrolled }"
-     class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-20">
-            <!-- Logo -->
-            <div class="flex shrink-0 items-center">
-                <a href="/" class="flex items-center gap-2 group">
-                    <div class="w-10 h-10 bg-gradient-to-tr from-teal-500 to-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-teal-500/30 group-hover:shadow-teal-500/50 transition duration-300">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
-                        </svg>
-                    </div>
-                    <span class="font-bold text-xl text-slate-800 tracking-tight">TBC<span class="text-teal-600">Detect</span></span>
-                </a>
-            </div>
+{{-- Navbar – Healthcare Precision design system --}}
+<nav class="bg-surface border-b border-outline-variant fixed top-0 left-0 right-0 z-50" x-data="{ mobileOpen: false }"
+    @scroll.window="$el.classList.toggle('shadow-md', window.scrollY > 10)">
+    <div class="flex justify-between items-center h-16 px-gutter max-w-[1200px] mx-auto w-full">
 
-            <!-- Desktop Menu -->
-            <div class="hidden md:flex items-center space-x-8">
-                <a href="/" class="text-slate-600 hover:text-teal-600 font-medium transition-colors">Beranda</a>
-                <a href="#fitur" class="text-slate-600 hover:text-teal-600 font-medium transition-colors">Fitur</a>
-                <a href="#cara-kerja" class="text-slate-600 hover:text-teal-600 font-medium transition-colors">Cara Kerja</a>
-                <a href="#tentang" class="text-slate-600 hover:text-teal-600 font-medium transition-colors">Tentang TBC</a>
-            </div>
+        {{-- Brand --}}
+        <a href="/" class="text-xl font-bold text-primary">
+            TBCDetect
+        </a>
 
-            <!-- Action Buttons -->
-            <div class="hidden md:flex items-center space-x-4">
-                <a href="/login" class="text-slate-600 hover:text-teal-600 font-medium transition-colors">Masuk</a>
-                <a href="/detection" class="bg-slate-900 hover:bg-teal-600 text-white px-5 py-2.5 rounded-full font-medium transition-all duration-300 transform hover:-translate-y-0.5 shadow-lg shadow-slate-900/20 hover:shadow-teal-600/30">
-                    Mulai Deteksi
-                </a>
-            </div>
+        {{-- Desktop nav --}}
+        <div class="hidden md:flex items-center space-x-8">
 
-            <!-- Mobile menu button -->
-            <div class="flex items-center md:hidden">
-                <button @click="mobileMenuOpen = !mobileMenuOpen" class="text-slate-600 hover:text-slate-900 focus:outline-none p-2">
-                    <svg x-show="!mobileMenuOpen" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                    <svg x-show="mobileMenuOpen" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="display: none;">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
+            {{-- Beranda --}}
+            @if (request()->is('/') || request()->routeIs('home'))
+                <a class="text-primary font-bold border-b-2 border-primary pb-1 text-base hover:text-primary transition-colors duration-200"
+                    href="/">Beranda</a>
+            @else
+                <a class="text-on-surface-variant font-medium text-base hover:text-primary transition-colors duration-200"
+                    href="/">Beranda</a>
+            @endif
+
+            {{-- Skrining --}}
+            @if (request()->routeIs('detection.*'))
+                <a class="text-primary font-bold border-b-2 border-primary pb-1 text-base hover:text-primary transition-colors duration-200"
+                    href="{{ route('detection.index') }}">Skrining</a>
+            @else
+                <a class="text-on-surface-variant font-medium text-base hover:text-primary transition-colors duration-200"
+                    href="{{ route('detection.index') }}">Skrining</a>
+            @endif
         </div>
+
+        {{-- CTA button --}}
+        <div class="hidden md:flex items-center gap-4">
+            @auth
+                <div class="relative" x-data="{ userMenu: false }">
+                    <button @click="userMenu = !userMenu" @click.away="userMenu = false"
+                        class="flex items-center gap-2 text-on-surface hover:text-primary font-medium text-base transition-colors">
+                        <span class="material-symbols-outlined"
+                            style="font-variation-settings:'FILL' 1;">account_circle</span>
+                        {{ Auth::user()->name }}
+                        <span class="material-symbols-outlined text-sm transition-transform duration-200"
+                            :class="userMenu ? 'rotate-180' : ''">expand_more</span>
+                    </button>
+                    <div x-show="userMenu" style="display:none" x-transition:enter="transition ease-out duration-100"
+                        x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+                        class="absolute right-0 mt-3 w-56 bg-surface border border-outline-variant rounded-xl shadow-lg overflow-hidden py-1">
+                        @if (auth()->user()->isAdmin())
+                            <a href="{{ route('admin.index') }}"
+                                class="flex items-center gap-2 px-4 py-3 text-sm font-medium text-on-surface hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined text-sm">dashboard</span>
+                                Dashboard Admin
+                            </a>
+                        @endif
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit"
+                                class="flex items-center gap-2 w-full text-left px-4 py-3 text-sm font-medium text-error hover:bg-error-container transition-colors">
+                                <span class="material-symbols-outlined text-sm">logout</span>
+                                Logout
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @else
+                <a href="{{ route('login') }}"
+                    class="text-on-surface font-medium text-base hover:text-primary transition-colors duration-200 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">login</span>
+                    Login
+                </a>
+                <a href="{{ route('detection.index') }}"
+                    class="bg-primary text-on-primary px-6 py-2.5 rounded-lg font-semibold text-base hover:bg-primary-container transition-all active:scale-95 shadow-sm">
+                    Mulai Skrining
+                </a>
+            @endauth
+        </div>
+
+        {{-- Mobile hamburger --}}
+        <button @click="mobileOpen = !mobileOpen" class="md:hidden p-2 text-on-surface-variant">
+            <span x-show="!mobileOpen" class="material-symbols-outlined">menu</span>
+            <span x-show="mobileOpen" class="material-symbols-outlined" style="display:none">close</span>
+        </button>
     </div>
 
-    <!-- Mobile Menu -->
-    <div x-show="mobileMenuOpen" 
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0 -translate-y-2"
-         x-transition:enter-end="opacity-100 translate-y-0"
-         x-transition:leave="transition ease-in duration-150"
-         x-transition:leave-start="opacity-100 translate-y-0"
-         x-transition:leave-end="opacity-0 -translate-y-2"
-         class="md:hidden absolute top-20 left-0 w-full bg-white border-b border-gray-100 shadow-lg"
-         style="display: none;">
-        <div class="px-4 pt-2 pb-6 space-y-2">
-            <a href="/" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:text-teal-600 hover:bg-teal-50">Beranda</a>
-            <a href="#fitur" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:text-teal-600 hover:bg-teal-50">Fitur</a>
-            <a href="#cara-kerja" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:text-teal-600 hover:bg-teal-50">Cara Kerja</a>
-            <a href="#tentang" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:text-teal-600 hover:bg-teal-50">Tentang TBC</a>
-            <div class="pt-4 mt-2 border-t border-gray-100 flex flex-col gap-3">
-                <a href="/login" class="block w-full text-center px-4 py-3 rounded-xl border border-gray-200 text-slate-700 font-medium hover:bg-gray-50">Masuk</a>
-                <a href="/detection" class="block w-full text-center px-4 py-3 rounded-xl bg-slate-900 text-white font-medium hover:bg-teal-600">Mulai Deteksi Sekarang</a>
+    {{-- Mobile menu --}}
+    <div x-show="mobileOpen" x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 -translate-y-2" class="md:hidden bg-surface border-b border-outline-variant"
+        style="display:none;">
+        <div class="px-gutter py-4 space-y-2">
+
+            {{-- Beranda mobile --}}
+            <a href="/"
+                class="block py-2 text-base font-medium transition-colors
+                      {{ request()->is('/') || request()->routeIs('home')
+                          ? 'text-primary font-bold border-l-4 border-primary pl-3'
+                          : 'text-on-surface-variant hover:text-primary' }}">
+                Beranda
+            </a>
+
+            {{-- Skrining mobile --}}
+            <a href="{{ route('detection.index') }}"
+                class="block py-2 text-base font-medium transition-colors
+                      {{ request()->routeIs('detection.*')
+                          ? 'text-primary font-bold border-l-4 border-primary pl-3'
+                          : 'text-on-surface-variant hover:text-primary' }}">
+                Skrining
+            </a>
+
+            <a href="#tentang" class="block py-2 text-base font-medium text-on-surface-variant hover:text-primary">
+                Tentang TBC
+            </a>
+
+            <a href="#kontak" class="block py-2 text-base font-medium text-on-surface-variant hover:text-primary">
+                Kontak
+            </a>
+
+            <div class="pt-4 border-t border-outline-variant space-y-3">
+                @auth
+                    @if (auth()->user()->isAdmin())
+                        <a href="{{ route('admin.index') }}"
+                            class="flex justify-center items-center gap-2 w-full bg-surface-container-high text-on-surface border border-outline-variant px-6 py-3 rounded-lg font-semibold text-base transition-colors hover:bg-surface-container">
+                            <span class="material-symbols-outlined text-sm">dashboard</span>
+                            Dashboard Admin
+                        </a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit"
+                            class="flex justify-center items-center gap-2 w-full bg-error-container text-error px-6 py-3 rounded-lg font-semibold text-base transition-colors hover:bg-error/10">
+                            <span class="material-symbols-outlined text-sm">logout</span>
+                            Logout ({{ Auth::user()->name }})
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}"
+                        class="flex justify-center items-center gap-2 w-full bg-surface text-primary border border-primary px-6 py-3 rounded-lg font-semibold text-base transition-colors hover:bg-primary-fixed">
+                        <span class="material-symbols-outlined text-sm">login</span>
+                        Login
+                    </a>
+                    <a href="{{ route('detection.index') }}"
+                        class="block w-full text-center bg-primary text-on-primary px-6 py-3 rounded-lg font-semibold text-base shadow-sm">
+                        Mulai Skrining
+                    </a>
+                @endauth
             </div>
         </div>
     </div>
